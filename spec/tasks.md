@@ -1,0 +1,121 @@
+# Implementation Plan
+
+- [ ] 1. Extend run contracts for terminal completion artifacts
+  - [x] 1.1 Add completion and welcome handoff models to the backend run schema
+    - Update `backend/app/models/run.py` to define `CompletionSummary` and `WelcomeHandoff`.
+    - Extend `OnboardingRun` with nullable `completion_summary` and `welcome_handoff` fields.
+    - Keep field names and enum values aligned with the approved requirements document.
+    - Notes: Added backend literals for handoff status and reason, constrained the new summary counters with non-negative fields, and made both new `OnboardingRun` fields nullable by default.
+    - _Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4_
+  - [x] 1.2 Mirror the new run contract in frontend types and contract tests
+    - Update `frontend/src/api/types.ts` to add `CompletionSummary` and `WelcomeHandoff`.
+    - Extend `backend/tests/test_type_contracts.py` so the mirror check covers the new backend model fields.
+    - Verify nullability and string-literal unions match the backend exactly.
+    - Notes: Added frontend handoff literal types plus the two new interfaces, extended `OnboardingRun` with nullable completion fields, and updated the backend contract test to assert both the new unions and the `WelcomeHandoff.reason` nullability.
+    - _Requirements: 1.3, 3.1, 3.4_
+  - [x] 1.3 Add run-store support for persisting completion artifacts
+    - Update `backend/app/core/state.py` with a dedicated mutation for storing `completion_summary` and `welcome_handoff`.
+    - Ensure the mutation emits the existing notifier broadcast so websocket clients refresh terminal data.
+    - Preserve deep-copy behavior for reads after terminal-state updates.
+    - Notes: Added `RunStore.set_completion_artifacts(...)`, reused the existing `run_status` websocket invalidation path instead of introducing a new event type, and extended `backend/tests/test_state.py` to verify both notifier behavior and deep-copy safety after artifact writes.
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x]* 1.4 Add property tests for terminal summary consistency and API projection parity
+    - **Property 1: Terminal Summary Consistency**
+    - **Validates: Requirements 1.1, 1.2, 1.4**
+    - Add `backend/tests/test_completion_properties.py` cases that generate final agent-state combinations and assert summary presence and totals.
+    - Add property checks that compare `GET /api/runs` and `GET /api/runs/{id}` projections for the same run snapshot.
+    - Notes: Added Hypothesis to `backend/requirements.txt`, created property tests for terminal summary presence/totals and non-terminal nullability, and used `httpx.ASGITransport` for the API parity property so generated endpoint checks stay fast enough for the backend suite.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+
+- [ ] 2. Finalize terminal runs with deterministic welcome handoff data
+  - [ ] 2.1 Add a completion service that derives terminal summaries from final agent states
+    - Create `backend/app/services/completion.py` with functions to compute tool totals and terminal completion metadata from a stored run.
+    - Ensure totals are derived from persisted agent statuses instead of orchestration-local counters.
+    - Keep the service independent from HTTP concerns so it can be unit-tested directly.
+    - _Requirements: 1.1, 1.4_
+  - [x] 2.2 Return structured welcome handoff metadata from the Sonic service
+    - Update `backend/app/services/sonic.py` so it builds a message preview and structured status instead of only printing a side effect.
+    - Encode the environment-dependent `mocked` versus `queued` status for successful runs with a phone number.
+    - Preserve the existing mocked delivery behavior in non-production environments.
+    - Notes: Updated the Sonic service to return a `WelcomeHandoff` model with a non-empty `message_preview` while keeping the current development and production print paths. Verification used a targeted backend check because the repo already contains later-task tests that import `finalize_run_completion`.
+    - _Requirements: 2.1, 2.4_
+  - [x] 2.3 Handle skipped and failed handoff outcomes in the completion service
+    - Update `backend/app/services/completion.py` to produce `skipped` handoffs for missing phone numbers and non-fully-complete runs.
+    - Persist an explicit reason value for each skipped outcome.
+    - Add a fallback `failed` handoff record when handoff preparation raises an exception after terminal completion.
+    - Notes: Added `build_welcome_handoff(...)` and `finalize_run_completion(...)` to the completion service. Successful terminal runs delegate to the Sonic service, missing-phone and non-fully-complete runs return explicit `skipped` reasons, and raised handoff preparation now falls back to a `failed` handoff with the generated welcome script preserved as the message preview.
+    - _Requirements: 2.2, 2.3, 2.4_
+  - [x] 2.4 Wire orchestrator terminal-state finalization through the completion service
+    - Update `backend/app/agents/orchestrator.py` to call the completion service after deciding the final run status.
+    - Persist `completion_summary` and `welcome_handoff` on the run before returning from terminal branches.
+    - Keep existing success, partial-success, and failure run statuses unchanged.
+    - Notes: Refactored the inline completion-finalization block into `_persist_completion_artifacts(run_id)` so `start_onboarding_run(...)` now has an explicit post-terminal step that calls `finalize_run_completion(...)` and stores the returned artifacts. Verified success, partial-success, and failure paths all preserve the expected terminal status while writing completion artifacts.
+    - _Requirements: 1.1, 2.1, 2.2, 2.3_
+  - [x] 2.5 Append audit log entries for welcome handoff outcomes
+    - Update `backend/app/services/completion.py` to log the handoff status and any skip reason after the handoff record is created.
+    - Keep audit wording explicit enough for dashboard and history review.
+    - Ensure the audit event is emitted for mocked, queued, skipped, and failed handoff outcomes.
+    - Notes: Added completion-service audit logging that emits one `Welcome handoff ...` event per finalization call. Successful handoffs use `icon="phone"` and `level="success"`, skipped handoffs use `icon="phone-off"` and include the explicit skip reason in the message, and failed handoffs use `level="error"` with a dedicated failure icon.
+    - _Requirements: 2.5_
+  - [x] 2.6 Add backend unit and integration coverage for terminal completion finalization
+    - Add `backend/tests/test_completion_service.py` to cover successful, partial, failed, and missing-phone terminal paths.
+    - Add `backend/tests/test_onboarding_api_completion.py` to verify completion artifacts appear in both list and detail API responses.
+    - Cover the development-environment mocked handoff path explicitly.
+    - Notes: Expanded `test_completion_service.py` with the raised-handoff fallback case, updated `test_onboarding_api_completion.py` to generate completion artifacts through `finalize_run_completion(...)` under development mode instead of manually seeding them, and added a list/detail API parity assertion for completion artifacts.
+    - _Requirements: 1.3, 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [x]* 2.7 Add property tests for handoff decision determinism and audit traceability
+    - **Property 3: Welcome Handoff Decision Determinism**
+    - **Validates: Requirements 2.1, 2.2, 2.3, 2.4**
+    - Generate terminal-status, environment, and phone-number combinations and assert deterministic handoff outcomes.
+    - **Property 4: Handoff Audit Traceability**
+    - **Validates: Requirements 2.5**
+    - Generate handoff outcomes and assert audit entries include status plus reason when applicable.
+    - Notes: Tightened the existing handoff property tests in `backend/tests/test_completion_properties.py` to the approved iteration counts, asserted non-empty message previews for the determinism property, added explicit failure-icon coverage for the audit-traceability property, and reset shared run-store state at the end of each generated property run.
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+
+- [ ] 3. Surface terminal completion state on dashboard and history pages
+  - [x] 3.1 Add a dedicated dashboard completion panel component
+    - Create `frontend/src/components/dashboard/CompletionPanel.tsx` for terminal outcome totals, duration, welcome handoff status, and reason text.
+    - Include a pending-state rendering for non-terminal runs when completion artifacts are absent.
+    - Match the existing dashboard card system instead of introducing a new layout pattern.
+    - Notes: `frontend/src/components/dashboard/CompletionPanel.tsx` was already present in the repo and matches this task’s scope: it renders a pending state for non-terminal runs, shows terminal outcome totals plus duration, and surfaces handoff status or reason text using the existing card and tone system. Verified with frontend type-checking.
+    - _Requirements: 3.1, 3.2, 3.3_
+  - [x] 3.2 Render the completion panel in the run dashboard
+    - Update `frontend/src/routes/dashboard.$runId.tsx` to place the new completion panel in the right-column summary area.
+    - Pass through `completion_summary` and `welcome_handoff` from the fetched run data.
+    - Preserve existing blocker and audit-log rendering for active runs.
+    - Notes: `frontend/src/routes/dashboard.$runId.tsx` already renders `CompletionPanel` in the dashboard sidebar ahead of the review queue and audit log, and passes `run.status`, `run.completion_summary`, and `run.welcome_handoff` directly from the fetched run data without altering the existing blocker or audit-log sections. Verified with frontend type-checking.
+    - _Requirements: 3.1, 3.2, 3.3_
+  - [x] 3.3 Show welcome handoff status on history cards and expand history filtering
+    - Update `frontend/src/routes/history.tsx` to add `complete_with_errors` as a selectable filter value.
+    - Show each terminal run’s welcome handoff status alongside the existing run summary metrics.
+    - Preserve the current empty state and navigation behavior.
+    - Notes: `frontend/src/routes/history.tsx` already includes `complete_with_errors` in the validated search schema and filter buttons, preserves the current empty state and dashboard navigation, and displays `run.welcome_handoff.status` as a history ledger metric when completion artifacts exist. Verified with frontend type-checking.
+    - _Requirements: 3.4, 3.5_
+  - [x] 3.4 Add frontend tests for completion panel and history terminal-state rendering
+    - Add `frontend/src/components/dashboard/CompletionPanel.test.tsx` for terminal, skipped-reason, and pending states.
+    - Add `frontend/src/routes/history.test.tsx` for the `complete_with_errors` filter and handoff-status rendering.
+    - Keep fixtures aligned with the backend contract shape from `frontend/src/api/types.ts`.
+    - Notes: Kept the existing `CompletionPanel.test.tsx` coverage for terminal, skipped-reason, and pending states, and added `frontend/src/routes/-history.test.tsx` to cover the `complete_with_errors` filter and history handoff-status rendering without polluting the route tree. Verified with a targeted Vitest run and frontend type-checking.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+  - [x] 3.5 Add a property-style frontend rendering test for terminal UI fidelity
+    - **Property 5: Terminal UI Fidelity**
+    - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
+    - Add `frontend/src/routes/history.property.test.tsx` or equivalent generated-fixture coverage for terminal and non-terminal runs.
+    - Assert that terminal runs render handoff state while non-terminal runs render pending completion messaging.
+    - Notes: The existing `frontend/src/routes/-history.property.test.tsx` already provides the required generated-fixture coverage. It runs 50 generated cases across terminal and non-terminal statuses, asserts terminal handoff-state rendering in history and dashboard completion UI, and asserts pending completion messaging for non-terminal dashboard states.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+- [ ] 4. Checkpoint - Verify completion handoff visibility end to end
+  - [x] 4.1 Run backend verification for completion finalization changes
+    - Run `../.venv/bin/pytest` from `backend/` after the backend completion tasks are implemented.
+    - Confirm the new completion-service, property, and API tests pass with the existing suite.
+    - Record any environment-specific skips or constraints in task notes when the task is completed.
+    - Notes: Ran `../.venv/bin/pytest` from `backend/`; the full backend suite passed with `29 passed in 6.00s`, including `test_completion_service.py`, `test_completion_properties.py`, and `test_onboarding_api_completion.py`. No environment-specific skips or constraints were reported in this run.
+    - _Requirements: 1.1, 1.3, 2.5_
+  - [x] 4.2 Run frontend verification for terminal completion UI changes
+    - Run `npm run type-check` and `npm run build` from `frontend/` after the UI tasks are implemented.
+    - Run the new frontend test files covering completion panel and history behavior.
+    - Confirm the dashboard and history compile against the updated API contract without type drift.
+    - Notes: Ran `.                                                                                                                                                                                                         
+    quirements: 3.1, 3.2, 3.3, 3.4, 3.5_

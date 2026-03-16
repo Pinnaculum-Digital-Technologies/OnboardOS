@@ -1,0 +1,158 @@
+[
+  {
+    "id": "builtin-gsuite",
+    "name": "Google Workspace",
+    "slug": "gsuite",
+    "description": "Create a Google Workspace account for the employee.",
+    "icon": "\ud83d\udd35",
+    "start_url": "https://admin.google.com/ac/users",
+    "is_builtin": true,
+    "is_editable": false,
+    "status": "active",
+    "created_at": "2026-03-12T16:36:01.061493Z",
+    "updated_at": "2026-03-12T16:36:01.061524Z",
+    "fields": [],
+    "stages": [
+      {
+        "order": 1,
+        "type": "open_page",
+        "title": "Open Google Workspace admin",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 2,
+        "type": "fill_fields",
+        "title": "Enter employee details",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 3,
+        "type": "verify",
+        "title": "Verify account creation",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "builtin-slack",
+    "name": "Slack",
+    "slug": "slack",
+    "description": "Invite the employee to Slack.",
+    "icon": "\ud83d\udfe3",
+    "start_url": "https://slack.com/admin",
+    "is_builtin": true,
+    "is_editable": false,
+    "status": "active",
+    "created_at": "2026-03-12T16:36:01.061657Z",
+    "updated_at": "2026-03-12T16:36:01.061660Z",
+    "fields": [],
+    "stages": [
+      {
+        "order": 1,
+        "type": "open_page",
+        "title": "Open Slack admin",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 2,
+        "type": "fill_fields",
+        "title": "Enter invitee email",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 3,
+        "type": "verify",
+        "title": "Verify invitation",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "builtin-github",
+    "name": "GitHub",
+    "slug": "github",
+    "description": "Invite the employee to the GitHub organization.",
+    "icon": "\u26ab",
+    "start_url": "https://github.com/orgs/YOUR_ORG/people",
+    "is_builtin": true,
+    "is_editable": false,
+    "status": "active",
+    "created_at": "2026-03-12T16:36:01.061714Z",
+    "updated_at": "2026-03-12T16:36:01.061716Z",
+    "fields": [],
+    "stages": [
+      {
+        "order": 1,
+        "type": "open_page",
+        "title": "Open GitHub organization people",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 2,
+        "type": "fill_fields",
+        "title": "Enter invitee email",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      },
+      {
+        "order": 3,
+        "type": "verify",
+        "title": "Verify invitation",
+        "instructions": null,
+        "target": null,
+        "field_mappings": {},
+        "requires_approval": false,
+        "verification_rule": null,
+        "continue_on_failure": false,
+        "status": "pending"
+      }
+    ]
+  }
+]

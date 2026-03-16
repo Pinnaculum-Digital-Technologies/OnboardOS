@@ -1,0 +1,32 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+!backend/.env.example
+.pytest_cache/
+.python-version
+.venv/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+backend/.env
+backend/.pytest_cache/
+backend/sessions/
+backend/.coverage
+backend/logs/
+backend/data/
+
+sessions/
+
+.hypothesis/
+backend/.hypothesis/
+
+frontend/dist/
+frontend/node_modules/
+frontend/.env.local
+frontend/.env.production
+frontend/.tanstack/
+
+New Files/onboardos/backend/__pycache__/
+New Files/onboardos/frontend/node_modules/

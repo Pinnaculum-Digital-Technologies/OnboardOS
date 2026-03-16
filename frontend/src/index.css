@@ -1,0 +1,263 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  :root[data-theme="light"] {
+    --background: 210 20% 98%;
+    --foreground: 220 21% 20%;
+    --card: 0 0% 100%;
+    --card-strong: 210 20% 99%;
+    --card-foreground: 220 21% 20%;
+    --primary: 214 82% 42%;
+    --primary-foreground: 210 40% 99%;
+    --secondary: 210 22% 96%;
+    --secondary-foreground: 220 18% 24%;
+    --muted: 210 18% 95%;
+    --muted-foreground: 218 12% 42%;
+    --surface-soft: 210 22% 97%;
+    --surface-softer: 210 18% 94%;
+    --accent: 211 68% 92%;
+    --accent-foreground: 224 28% 14%;
+    --destructive: 351 83% 57%;
+    --destructive-foreground: 210 40% 99%;
+    --border: 215 18% 85%;
+    --border-soft: 214 16% 90%;
+    --input: 214 18% 89%;
+    --ring: 214 82% 46%;
+    --radius: 0.7rem;
+    --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+    --font-display: "IBM Plex Sans", "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+    --hero-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+    --card-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    --soft-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    --button-shadow: 0 2px 8px rgba(30, 64, 175, 0.1);
+    --tone-pending-fill: #94a3b8;
+    --tone-pending-bg: rgba(148, 163, 184, 0.16);
+    --tone-pending-border: rgba(148, 163, 184, 0.3);
+    --tone-pending-text: #475569;
+    --tone-pending-surface: rgba(226, 232, 240, 0.68);
+    --tone-pending-glow: rgba(148, 163, 184, 0.16);
+    --tone-pending-halo: rgba(148, 163, 184, 0.12);
+    --tone-running-fill: #f59e0b;
+    --tone-running-bg: rgba(245, 158, 11, 0.14);
+    --tone-running-border: rgba(245, 158, 11, 0.26);
+    --tone-running-text: #92400e;
+    --tone-running-surface: rgba(254, 243, 199, 0.72);
+    --tone-running-glow: rgba(245, 158, 11, 0.16);
+    --tone-running-halo: rgba(245, 158, 11, 0.18);
+    --tone-waiting-fill: #f97316;
+    --tone-waiting-bg: rgba(249, 115, 22, 0.14);
+    --tone-waiting-border: rgba(249, 115, 22, 0.24);
+    --tone-waiting-text: #9a3412;
+    --tone-waiting-surface: rgba(255, 237, 213, 0.76);
+    --tone-waiting-glow: rgba(249, 115, 22, 0.16);
+    --tone-waiting-halo: rgba(249, 115, 22, 0.18);
+    --tone-complete-fill: #10b981;
+    --tone-complete-bg: rgba(16, 185, 129, 0.14);
+    --tone-complete-border: rgba(16, 185, 129, 0.24);
+    --tone-complete-text: #065f46;
+    --tone-complete-surface: rgba(209, 250, 229, 0.74);
+    --tone-complete-glow: rgba(16, 185, 129, 0.16);
+    --tone-complete-halo: rgba(16, 185, 129, 0.18);
+    --tone-failed-fill: #f43f5e;
+    --tone-failed-bg: rgba(244, 63, 94, 0.14);
+    --tone-failed-border: rgba(244, 63, 94, 0.24);
+    --tone-failed-text: #9f1239;
+    --tone-failed-surface: rgba(255, 228, 230, 0.78);
+    --tone-failed-glow: rgba(244, 63, 94, 0.16);
+    --tone-failed-halo: rgba(244, 63, 94, 0.18);
+  }
+
+  :root[data-theme="midnight"] {
+    --background: 226 47% 8%;
+    --foreground: 210 40% 96%;
+    --card: 224 44% 11%;
+    --card-strong: 224 43% 9%;
+    --card-foreground: 210 40% 96%;
+    --primary: 190 95% 60%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 223 27% 17%;
+    --secondary-foreground: 214 32% 91%;
+    --muted: 223 22% 16%;
+    --muted-foreground: 218 18% 68%;
+    --surface-soft: 223 24% 15%;
+    --surface-softer: 223 22% 12%;
+    --accent: 45 92% 64%;
+    --accent-foreground: 226 48% 10%;
+    --destructive: 348 89% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 218 25% 18%;
+    --border-soft: 218 19% 21%;
+    --input: 218 26% 21%;
+    --ring: 190 95% 60%;
+    --hero-shadow: 0 10px 32px rgba(2, 6, 23, 0.28);
+    --card-shadow: 0 3px 14px rgba(2, 6, 23, 0.26);
+    --soft-shadow: 0 1px 8px rgba(2, 6, 23, 0.22);
+    --button-shadow: 0 2px 10px rgba(30, 64, 175, 0.18);
+    --tone-pending-fill: #64748b;
+    --tone-pending-bg: rgba(100, 116, 139, 0.14);
+    --tone-pending-border: rgba(148, 163, 184, 0.18);
+    --tone-pending-text: #cbd5e1;
+    --tone-pending-surface: rgba(15, 23, 42, 0.62);
+    --tone-pending-glow: rgba(148, 163, 184, 0.12);
+    --tone-pending-halo: rgba(148, 163, 184, 0.18);
+    --tone-running-fill: #fbbf24;
+    --tone-running-bg: rgba(252, 211, 77, 0.12);
+    --tone-running-border: rgba(252, 211, 77, 0.2);
+    --tone-running-text: #fde68a;
+    --tone-running-surface: rgba(120, 53, 15, 0.22);
+    --tone-running-glow: rgba(252, 211, 77, 0.12);
+    --tone-running-halo: rgba(252, 211, 77, 0.28);
+    --tone-waiting-fill: #fb923c;
+    --tone-waiting-bg: rgba(251, 146, 60, 0.12);
+    --tone-waiting-border: rgba(251, 146, 60, 0.2);
+    --tone-waiting-text: #fdba74;
+    --tone-waiting-surface: rgba(124, 45, 18, 0.22);
+    --tone-waiting-glow: rgba(251, 146, 60, 0.12);
+    --tone-waiting-halo: rgba(251, 146, 60, 0.28);
+    --tone-complete-fill: #34d399;
+    --tone-complete-bg: rgba(52, 211, 153, 0.1);
+    --tone-complete-border: rgba(52, 211, 153, 0.18);
+    --tone-complete-text: #a7f3d0;
+    --tone-complete-surface: rgba(6, 78, 59, 0.2);
+    --tone-complete-glow: rgba(52, 211, 153, 0.12);
+    --tone-complete-halo: rgba(52, 211, 153, 0.24);
+    --tone-failed-fill: #fb7185;
+    --tone-failed-bg: rgba(251, 113, 133, 0.12);
+    --tone-failed-border: rgba(251, 113, 133, 0.2);
+    --tone-failed-text: #fecdd3;
+    --tone-failed-surface: rgba(127, 29, 29, 0.18);
+    --tone-failed-glow: rgba(251, 113, 133, 0.12);
+    --tone-failed-halo: rgba(251, 113, 133, 0.24);
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  :root[data-theme="midnight"] {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    letter-spacing: -0.008em;
+  }
+
+  ::selection {
+    background: rgba(34, 211, 238, 0.24);
+    color: hsl(var(--foreground));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  .app-panel {
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    box-shadow: var(--card-shadow);
+  }
+
+  .app-panel-soft {
+    border: 1px solid hsl(var(--border-soft));
+    background: hsl(var(--surface-soft));
+    box-shadow: var(--soft-shadow);
+  }
+
+  .app-panel-elevated {
+    box-shadow: var(--hero-shadow);
+  }
+
+  .app-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .app-muted {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .app-title {
+    color: hsl(var(--foreground));
+  }
+
+  .app-chip {
+    border: 1px solid hsl(var(--border-soft));
+    background: hsl(var(--surface-soft));
+    color: hsl(var(--foreground));
+  }
+
+  .task-stack-shell {
+    position: relative;
+    min-height: 17rem;
+    perspective: 1400px;
+  }
+
+  .task-preview-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 1.5rem;
+    border: 1px solid hsl(var(--border-soft));
+    background: linear-gradient(180deg, hsl(var(--card) / 0.96), hsl(var(--surface-soft) / 0.96));
+    box-shadow: var(--soft-shadow);
+  }
+
+  .agent-card-running {
+    position: relative;
+    box-shadow:
+      0 0 0 1px var(--tone-running-border),
+      0 0 0 8px var(--tone-running-glow),
+      0 18px 42px rgba(245, 158, 11, 0.12);
+    animation: agent-card-pulse 1.9s ease-in-out infinite;
+  }
+
+  .agent-task-running {
+    box-shadow:
+      inset 0 0 0 1px var(--tone-running-border),
+      0 0 0 6px var(--tone-running-glow);
+  }
+}
+
+@keyframes agent-card-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--tone-running-border),
+      0 0 0 8px var(--tone-running-glow),
+      0 18px 42px rgba(245, 158, 11, 0.12);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 1px var(--tone-running-border),
+      0 0 0 12px var(--tone-running-halo),
+      0 22px 48px rgba(245, 158, 11, 0.18);
+  }
+}
